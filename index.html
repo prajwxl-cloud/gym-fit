@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Gym — Uruli Kanchan, Pune</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --white:#ffffff;--off:#f8f7f4;--off2:#f2f0eb;
+  --black:#0f0f0f;--grey:#6b6b6b;--grey2:#9a9a9a;
+  --border:#e8e4de;--border2:#d4cfc7;
+  --gold:#b8955a;--gold2:#d4aa72;
+}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{background:var(--white);color:var(--black);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none;}
+
+#cur{position:fixed;width:8px;height:8px;background:var(--black);border-radius:50%;pointer-events:none;z-index:9000;transform:translate(-50%,-50%);}
+#cur-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(15,15,15,.2);border-radius:50%;pointer-events:none;z-index:8999;transform:translate(-50%,-50%);transition:width .3s,height .3s;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:0 56px;height:64px;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);}
+nav.scrolled{box-shadow:0 2px 20px rgba(0,0,0,.05);}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--black);display:flex;align-items:center;gap:10px;}
+.logo-mark{width:28px;height:28px;background:var(--black);display:grid;place-items:center;font-family:'DM Sans',sans-serif;font-size:.62rem;font-weight:600;color:var(--white);}
+.nav-links{display:flex;gap:32px;list-style:none;}
+.nav-links a{font-size:.78rem;color:var(--grey);text-decoration:none;font-weight:400;transition:color .25s;}
+.nav-links a:hover{color:var(--black);}
+.nav-cta{font-size:.72rem;letter-spacing:.04em;font-weight:600;background:var(--black);color:var(--white);border:none;padding:10px 22px;cursor:none;font-family:'DM Sans',sans-serif;transition:background .25s;}
+.nav-cta:hover{background:#222;}
+
+#hero{min-height:100vh;padding:120px 56px 100px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;background:var(--off);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:72px 72px;opacity:.45;}
+.hero-circle{position:absolute;right:-160px;top:50%;transform:translateY(-50%);width:580px;height:580px;border-radius:50%;border:1px solid var(--border2);pointer-events:none;}
+.hero-circle2{position:absolute;right:-60px;top:50%;transform:translateY(-50%);width:380px;height:380px;border-radius:50%;border:1px solid var(--border);pointer-events:none;}
+.hero-inner{position:relative;z-index:2;max-width:760px;}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);font-weight:500;margin-bottom:28px;opacity:0;}
+.hero-tag::before{content:'';width:18px;height:1px;background:var(--grey2);}
+.hero-h1{font-family:'DM Serif Display',serif;font-size:clamp(52px,8vw,108px);line-height:1.02;letter-spacing:-.02em;margin-bottom:24px;overflow:hidden;}
+.h1l{display:block;overflow:hidden;}
+.h1w{display:inline-block;transform:translateY(105%);}
+.h1i{font-style:italic;color:var(--gold);}
+.hero-bar{width:44px;height:1px;background:var(--border2);margin-bottom:22px;opacity:0;}
+.hero-desc{font-size:.95rem;line-height:1.82;color:var(--grey);font-weight:300;max-width:440px;margin-bottom:36px;opacity:0;}
+.hero-btns{display:flex;gap:14px;align-items:center;opacity:0;}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;background:var(--black);color:var(--white);padding:13px 30px;text-decoration:none;font-size:.76rem;letter-spacing:.04em;font-weight:600;transition:background .25s,transform .2s;}
+.btn-primary:hover{background:#222;transform:translateY(-1px);}
+.btn-link{display:inline-flex;align-items:center;gap:8px;color:var(--grey);text-decoration:none;font-size:.76rem;font-weight:400;border-bottom:1px solid var(--border2);padding-bottom:2px;transition:color .25s,border-color .25s;}
+.btn-link:hover{color:var(--black);border-color:var(--black);}
+.hero-stats{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);background:var(--white);z-index:2;}
+.hs-cell{padding:18px 36px;border-right:1px solid var(--border);opacity:0;}
+.hs-cell:last-child{border-right:none;}
+.hs-n{font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--black);line-height:1;}
+.hs-l{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);margin-top:3px;}
+
+.mq{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 0;background:var(--white);}
+.mq-inner{display:flex;gap:44px;animation:mq 22s linear infinite;white-space:nowrap;}
+.mq-item{font-family:'DM Serif Display',serif;font-style:italic;font-size:.95rem;color:var(--border2);display:flex;align-items:center;gap:18px;flex-shrink:0;}
+.mq-dot{width:3px;height:3px;background:var(--gold);border-radius:50%;}
+@keyframes mq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+.sw{max-width:1180px;margin:0 auto;}
+.sl{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--grey2);margin-bottom:12px;display:flex;align-items:center;gap:10px;font-weight:500;}
+.sl::before{content:'';width:14px;height:1px;background:var(--border2);}
+.sh2{font-family:'DM Serif Display',serif;font-size:clamp(34px,4.2vw,54px);line-height:1.08;letter-spacing:-.02em;color:var(--black);}
+.sh2 em{font-style:italic;color:var(--gold);}
+.bp{font-size:.88rem;line-height:1.85;color:var(--grey);font-weight:300;}
+
+#about{padding:96px 56px;background:var(--white);}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:96px;align-items:center;}
+.quote-card{background:var(--off);border:1px solid var(--border);padding:34px;margin-bottom:1px;}
+.qc-stars{color:var(--gold);font-size:.68rem;letter-spacing:.06em;margin-bottom:10px;}
+.qc-text{font-family:'DM Serif Display',serif;font-style:italic;font-size:1.1rem;line-height:1.6;color:var(--black);margin-bottom:14px;}
+.qc-by{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);font-weight:500;}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-top:none;}
+.as-cell{padding:18px 20px;border-right:1px solid var(--border);text-align:center;}
+.as-cell:last-child{border-right:none;}
+.as-n{font-family:'DM Serif Display',serif;font-size:1.9rem;color:var(--black);line-height:1;}
+.as-l{font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);margin-top:3px;}
+
+#programs{padding:96px 56px;background:var(--off);border-top:1px solid var(--border);}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.pc-card{background:var(--white);padding:38px 32px;position:relative;cursor:none;transition:background .3s;}
+.pc-card:hover{background:var(--off);}
+.pc-card::after{content:'';position:absolute;top:0;left:0;width:0;height:2px;background:var(--black);transition:width .4s;}
+.pc-card:hover::after{width:100%;}
+.pc-num{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--grey2);margin-bottom:20px;font-weight:500;}
+.pc-ico{width:38px;height:38px;background:var(--off2);display:grid;place-items:center;font-size:1rem;margin-bottom:16px;transition:background .3s;}
+.pc-card:hover .pc-ico{background:var(--border);}
+.pc-name{font-family:'DM Serif Display',serif;font-size:1.15rem;margin-bottom:9px;letter-spacing:-.01em;}
+.pc-desc{font-size:.78rem;line-height:1.75;color:var(--grey);font-weight:300;}
+.pc-tag{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);font-weight:500;}
+.pc-tag::before{content:'';width:8px;height:1px;background:var(--grey2);}
+
+#why{background:var(--white);border-top:1px solid var(--border);}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;}
+.why-left{padding:80px 56px;background:var(--black);display:flex;flex-direction:column;justify-content:center;}
+.why-left .sl{color:rgba(255,255,255,.25);}
+.why-left .sl::before{background:rgba(255,255,255,.15);}
+.why-left .sh2{color:var(--white);}
+.why-left .sh2 em{color:var(--gold2);}
+.why-left .bp{color:rgba(255,255,255,.5);margin:18px 0 28px;}
+.btn-wt{display:inline-flex;align-items:center;gap:8px;background:var(--white);color:var(--black);padding:12px 26px;text-decoration:none;font-size:.72rem;letter-spacing:.04em;font-weight:600;transition:background .25s;align-self:flex-start;}
+.btn-wt:hover{background:var(--off);}
+.why-right{padding:80px 56px;background:var(--white);}
+.why-list{list-style:none;}
+.wl-item{display:flex;gap:18px;padding:22px 0;border-bottom:1px solid var(--border);opacity:0;transform:translateX(18px);transition:opacity .5s,transform .5s;}
+.wl-item.vis{opacity:1;transform:translateX(0);}
+.wl-item:last-child{border-bottom:none;}
+.wl-num{font-family:'DM Serif Display',serif;font-style:italic;font-size:1.1rem;color:var(--border2);flex-shrink:0;margin-top:1px;min-width:24px;}
+.wl-name{font-size:.86rem;font-weight:600;margin-bottom:4px;}
+.wl-desc{font-size:.76rem;color:var(--grey);line-height:1.7;font-weight:300;}
+
+#results{padding:96px 56px;background:var(--off);border-top:1px solid var(--border);}
+.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:44px;}
+.r-card{background:var(--white);padding:34px 28px;transition:background .3s;}
+.r-card:hover{background:var(--off2);}
+.r-badges{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.rb{font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;font-weight:600;}
+.rb.b{background:var(--off2);color:var(--grey);}
+.rb.a{background:var(--black);color:var(--white);}
+.r-arrow{color:var(--grey2);font-size:.6rem;}
+.r-val{font-family:'DM Serif Display',serif;font-size:2.6rem;color:var(--black);line-height:1;margin-bottom:5px;}
+.r-metric{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);margin-bottom:9px;}
+.r-name{font-size:.75rem;color:var(--grey);font-weight:300;}
+
+#pricing{padding:96px 56px;background:var(--white);border-top:1px solid var(--border);}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:44px;}
+.pp{background:var(--white);padding:40px 34px;position:relative;transition:background .3s;}
+.pp:hover{background:var(--off);}
+.pp.hot{background:var(--black);}
+.pp.hot:hover{background:#1a1a1a;}
+.pp-ribbon{position:absolute;top:18px;right:18px;background:var(--gold);color:var(--white);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;font-weight:600;}
+.pp-plan{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--grey2);margin-bottom:18px;font-weight:500;}
+.pp.hot .pp-plan{color:rgba(255,255,255,.4);}
+.pp-price{font-family:'DM Serif Display',serif;font-size:3.2rem;line-height:1;margin-bottom:3px;display:flex;align-items:flex-start;gap:3px;}
+.pp-price sup{font-size:1.1rem;margin-top:7px;}
+.pp.hot .pp-price{color:var(--white);}
+.pp-mo{font-size:.58rem;letter-spacing:.1em;color:var(--grey2);margin-bottom:24px;text-transform:uppercase;}
+.pp.hot .pp-mo{color:rgba(255,255,255,.3);}
+.pp-div{height:1px;background:var(--border);margin-bottom:22px;}
+.pp.hot .pp-div{background:rgba(255,255,255,.08);}
+.pp-feats{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:28px;}
+.pp-feats li{font-size:.76rem;color:var(--grey);font-weight:300;display:flex;gap:9px;align-items:center;}
+.pp.hot .pp-feats li{color:rgba(255,255,255,.5);}
+.pp-feats li::before{content:'—';color:var(--border2);font-size:.6rem;}
+.pp.hot .pp-feats li::before{color:rgba(255,255,255,.15);}
+.pp-feats li.off{opacity:.28;}
+.pp-btn{width:100%;padding:12px;font-family:'DM Sans',sans-serif;font-size:.7rem;letter-spacing:.06em;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--grey);cursor:none;transition:all .25s;}
+.pp-btn:hover{border-color:var(--black);color:var(--black);}
+.pp.hot .pp-btn{border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.55);}
+.pp.hot .pp-btn:hover{border-color:var(--white);color:var(--black);background:var(--white);}
+
+#contact{padding:96px 56px;background:var(--off);border-top:1px solid var(--border);}
+.cg{display:grid;grid-template-columns:1fr 1.1fr;gap:80px;align-items:start;}
+.ci-list{display:flex;flex-direction:column;gap:1px;background:var(--border);margin-top:26px;}
+.ci-row{display:flex;align-items:center;gap:14px;padding:15px 18px;background:var(--white);transition:background .25s;}
+.ci-row:hover{background:var(--off2);}
+.ci-ico{width:30px;height:30px;background:var(--off2);display:grid;place-items:center;font-size:.82rem;flex-shrink:0;}
+.ci-lbl{font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;color:var(--grey2);font-weight:600;margin-bottom:2px;}
+.ci-val{font-size:.76rem;color:var(--black);font-weight:400;}
+.cf{display:flex;flex-direction:column;gap:1px;background:var(--border);}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
+.cf-g{position:relative;background:var(--white);}
+.cf-lbl{position:absolute;top:13px;left:15px;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--grey2);pointer-events:none;transition:top .2s,font-size .2s,color .2s;font-weight:500;}
+.cf-inp,.cf-ta,.cf-sel{width:100%;background:transparent;border:none;outline:none;color:var(--black);font-family:'DM Sans',sans-serif;font-size:.84rem;font-weight:400;padding:25px 15px 9px;resize:none;cursor:none;}
+.cf-ta{height:90px;padding-top:26px;}
+.cf-sel{appearance:none;cursor:none;color:var(--grey);}
+.cf-inp:focus~.cf-lbl,.cf-inp:not(:placeholder-shown)~.cf-lbl,
+.cf-ta:focus~.cf-lbl,.cf-ta:not(:placeholder-shown)~.cf-lbl,
+.cf-sel:focus~.cf-lbl{top:6px;font-size:.46rem;color:var(--black);}
+.cf-inp::placeholder,.cf-ta::placeholder{color:transparent;}
+.cf-foot{background:var(--white);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);}
+.cf-note{font-size:.6rem;color:var(--grey2);}
+.cf-sub{font-family:'DM Sans',sans-serif;font-size:.68rem;letter-spacing:.06em;font-weight:600;background:var(--black);color:var(--white);border:none;padding:10px 20px;cursor:none;transition:background .25s;}
+.cf-sub:hover{background:#222;}
+.cf-done{display:none;padding:40px 28px;text-align:center;background:var(--white);border:1px solid var(--border);}
+.cf-done .cd-ico{font-size:1.8rem;margin-bottom:10px;}
+.cf-done .cd-title{font-family:'DM Serif Display',serif;font-size:1.4rem;margin-bottom:7px;}
+.cf-done .cd-sub{font-size:.78rem;color:var(--grey);line-height:1.75;font-weight:300;}
+
+#cta{padding:110px 56px;background:var(--black);text-align:center;position:relative;overflow:hidden;}
+#cta::before{content:'UG';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'DM Serif Display',serif;font-size:30vw;color:rgba(255,255,255,.025);pointer-events:none;white-space:nowrap;}
+.cta-lbl{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:14px;display:inline-flex;align-items:center;gap:10px;font-weight:500;}
+.cta-lbl::before{content:'';width:14px;height:1px;background:rgba(255,255,255,.18);}
+.cta-h2{font-family:'DM Serif Display',serif;font-size:clamp(42px,6.5vw,88px);line-height:1.04;letter-spacing:-.02em;color:var(--white);margin-bottom:16px;}
+.cta-h2 em{font-style:italic;color:var(--gold2);}
+.cta-sub{font-size:.88rem;color:rgba(255,255,255,.42);font-weight:300;max-width:360px;margin:0 auto 32px;line-height:1.8;}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn-wt-outline{display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,.4);text-decoration:none;font-size:.76rem;font-weight:400;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:2px;transition:color .25s;}
+.btn-wt-outline:hover{color:rgba(255,255,255,.75);}
+
+footer{background:var(--off);border-top:1px solid var(--border);padding:52px 56px 26px;}
+.ft-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:44px;}
+.ft-logo{font-family:'DM Serif Display',serif;font-size:1.1rem;display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.ft-logo .m{width:22px;height:22px;background:var(--black);display:grid;place-items:center;font-family:'DM Sans',sans-serif;font-size:.52rem;font-weight:600;color:var(--white);}
+.ft-desc{font-size:.74rem;color:var(--grey);font-weight:300;line-height:1.7;max-width:195px;}
+.ft-col h4{font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;color:var(--grey2);font-weight:600;margin-bottom:13px;}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.ft-col a{font-size:.76rem;color:var(--grey);text-decoration:none;font-weight:300;transition:color .25s;}
+.ft-col a:hover{color:var(--black);}
+.ft-bottom{border-top:1px solid var(--border);padding-top:18px;display:flex;justify-content:space-between;align-items:center;}
+.ft-copy{font-size:.6rem;color:var(--grey2);}
+.ft-soc{display:flex;gap:16px;}
+.ft-soc a{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);text-decoration:none;transition:color .25s;}
+.ft-soc a:hover{color:var(--black);}
+
+#wa{position:fixed;bottom:26px;right:26px;z-index:4000;}
+#wa-btn{width:48px;height:48px;border-radius:50%;background:#25d366;border:none;cursor:none;display:grid;place-items:center;box-shadow:0 4px 16px rgba(37,211,102,.28);transition:transform .3s;}
+#wa-btn:hover{transform:scale(1.08);}
+#wa-btn svg{width:22px;height:22px;fill:white;}
+.wa-tip{position:absolute;bottom:9px;right:56px;background:var(--black);color:var(--white);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;padding:6px 11px;white-space:nowrap;opacity:0;transform:translateX(4px);transition:opacity .25s,transform .25s;pointer-events:none;font-weight:500;}
+#wa:hover .wa-tip{opacity:1;transform:translateX(0);}
+
+#pay-modal{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:rgba(15,15,15,.55);padding:20px;backdrop-filter:blur(4px);}
+#pay-modal.open{display:flex;}
+.pm-box{background:var(--white);border:1px solid var(--border);width:100%;max-width:400px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.1);}
+.pm-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.pm-title{font-family:'DM Serif Display',serif;font-size:1.2rem;}
+.pm-sub{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);margin-top:2px;}
+.pm-close{background:none;border:none;color:var(--grey);font-size:1.1rem;cursor:none;transition:color .2s;line-height:1;}
+.pm-close:hover{color:var(--black);}
+.pm-body{padding:22px;}
+.pm-amount{text-align:center;padding:18px;background:var(--off);border:1px solid var(--border);margin-bottom:18px;}
+.pm-lbl{font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;color:var(--grey2);margin-bottom:5px;font-weight:500;}
+.pm-val{font-family:'DM Serif Display',serif;font-size:2.8rem;color:var(--black);line-height:1;}
+.pm-mo{font-size:.55rem;letter-spacing:.1em;color:var(--grey2);text-transform:uppercase;margin-top:2px;}
+.pm-feats{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:18px;padding:16px;background:var(--off);border:1px solid var(--border);}
+.pm-feats li{font-size:.76rem;color:var(--grey);font-weight:300;display:flex;gap:9px;}
+.pm-feats li::before{content:'—';color:var(--grey2);font-size:.62rem;flex-shrink:0;}
+.pm-pay-btn{width:100%;padding:13px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.72rem;letter-spacing:.06em;background:var(--black);color:var(--white);border:none;cursor:pointer;transition:background .25s;}
+.pm-pay-btn:hover{background:#222;}
+.pm-secure{text-align:center;font-size:.55rem;color:var(--grey2);margin-top:10px;letter-spacing:.04em;}
+
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease;}
+.rv.vis{opacity:1;transform:translateY(0);}
+.r1{transition-delay:.1s;}.r2{transition-delay:.2s;}.r3{transition-delay:.3s;}
+
+@media(max-width:860px){
+  nav{padding:0 18px;}.nav-links,.nav-cta{display:none;}
+  #hero{padding:96px 18px 90px;}
+  .hero-stats{grid-template-columns:1fr 1fr;}
+  .hero-circle,.hero-circle2{display:none;}
+  .about-grid,.cg{grid-template-columns:1fr;gap:36px;}
+  .why-grid{grid-template-columns:1fr;}
+  .why-left,.why-right{padding:52px 18px;}
+  #about,#programs,#results,#pricing,#contact,#cta{padding:72px 18px;}
+  .pg,.price-grid,.rg{grid-template-columns:1fr;}
+  .ph{flex-direction:column;align-items:flex-start;gap:18px;}
+  .cf-row{grid-template-columns:1fr;}
+  .ft-top{grid-template-columns:1fr 1fr;}
+  footer{padding:36px 18px 18px;}
+}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<nav id="nav">
+  <div class="nav-logo"><div class="logo-mark">UG</div>Ultimate Gym</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Join Now</button>
+</nav>
+
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-circle"></div>
+  <div class="hero-circle2"></div>
+  <div class="hero-inner">
+    <div class="hero-tag">Uruli Kanchan, Pune — Est. 2020</div>
+    <h1 class="hero-h1">
+      <span class="h1l"><span class="h1w">Where</span></span>
+      <span class="h1l"><span class="h1w">champions</span></span>
+      <span class="h1l"><span class="h1w h1i">are made.</span></span>
+    </h1>
+    <div class="hero-bar"></div>
+    <p class="hero-desc">Pune's premier fitness destination. World-class coaching, premium equipment, and a proven system that delivers real results.</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary">Book Free Trial →</a>
+      <a href="#programs" class="btn-link">View Programs</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hs-cell"><div class="hs-n" data-count="2500">0</div><div class="hs-l">Members</div></div>
+    <div class="hs-cell"><div class="hs-n" data-count="18">0</div><div class="hs-l">Coaches</div></div>
+    <div class="hs-cell"><div class="hs-n" data-count="12">0</div><div class="hs-l">Programs</div></div>
+    <div class="hs-cell"><div class="hs-n" data-count="5">0</div><div class="hs-l">Years</div></div>
+  </div>
+</section>
+
+<div class="mq">
+  <div class="mq-inner">
+    <span class="mq-item"><span class="mq-dot"></span>Strength & Power</span><span class="mq-item"><span class="mq-dot"></span>MMA & Combat</span><span class="mq-item"><span class="mq-dot"></span>HIIT & Fat Burn</span><span class="mq-item"><span class="mq-dot"></span>CrossFit</span><span class="mq-item"><span class="mq-dot"></span>Personal Training</span><span class="mq-item"><span class="mq-dot"></span>Nutrition Coaching</span><span class="mq-item"><span class="mq-dot"></span>Yoga & Recovery</span><span class="mq-item"><span class="mq-dot"></span>Body Transformation</span>
+    <span class="mq-item"><span class="mq-dot"></span>Strength & Power</span><span class="mq-item"><span class="mq-dot"></span>MMA & Combat</span><span class="mq-item"><span class="mq-dot"></span>HIIT & Fat Burn</span><span class="mq-item"><span class="mq-dot"></span>CrossFit</span><span class="mq-item"><span class="mq-dot"></span>Personal Training</span><span class="mq-item"><span class="mq-dot"></span>Nutrition Coaching</span><span class="mq-item"><span class="mq-dot"></span>Yoga & Recovery</span><span class="mq-item"><span class="mq-dot"></span>Body Transformation</span>
+  </div>
+</div>
+
+<section id="about"><div class="sw">
+  <div class="about-grid">
+    <div>
+      <p class="sl rv">Our Philosophy</p>
+      <h2 class="sh2 rv r1">Not just a gym.<br><em>A system.</em></h2>
+      <p class="bp rv r2" style="margin-top:18px;">Ultimate Gym was built on one conviction — real transformation comes from structure, not motivation. Every program, every session, every coach is designed around your measurable results.</p>
+      <p class="bp rv r2" style="margin-top:12px;">Since 2020, we have helped over 2,500 members achieve goals they once thought impossible.</p>
+      <div style="margin-top:26px;" class="rv r3"><a href="#programs" class="btn-primary" style="display:inline-flex;">Explore Programs →</a></div>
+    </div>
+    <div class="rv r2">
+      <div class="quote-card">
+        <div class="qc-stars">★★★★★</div>
+        <p class="qc-text">"Ultimate Gym gave me a system, not just a membership. Lost 22kg in 6 months — the coaches here genuinely care about your progress."</p>
+        <p class="qc-by">— Rohan Desai, Member since 2022</p>
+      </div>
+      <div class="about-stats">
+        <div class="as-cell"><div class="as-n" data-count="2500">0</div><div class="as-l">Members</div></div>
+        <div class="as-cell"><div class="as-n" data-count="18">0</div><div class="as-l">Coaches</div></div>
+        <div class="as-cell"><div class="as-n" data-count="5">0</div><div class="as-l">Years</div></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="programs"><div class="sw">
+  <div class="ph">
+    <div><p class="sl rv">What We Offer</p><h2 class="sh2 rv r1">Programs</h2></div>
+    <a href="#contact" class="btn-primary rv" style="display:inline-flex;">Book Free Trial →</a>
+  </div>
+  <div class="pg">
+    <div class="pc-card rv"><div class="pc-num">01 / 06</div><div class="pc-ico">🏋️</div><h3 class="pc-name">Strength & Power</h3><p class="pc-desc">Progressive overload, compound movements, and periodization for lasting strength.</p><span class="pc-tag">3× per week</span></div>
+    <div class="pc-card rv r1"><div class="pc-num">02 / 06</div><div class="pc-ico">🥊</div><h3 class="pc-name">MMA & Combat</h3><p class="pc-desc">Boxing, kickboxing, and grappling with professional fighters. Fitness meets defence.</p><span class="pc-tag">4× per week</span></div>
+    <div class="pc-card rv r2"><div class="pc-num">03 / 06</div><div class="pc-ico">🔥</div><h3 class="pc-name">HIIT & Fat Burn</h3><p class="pc-desc">High-intensity intervals calibrated to your level. Shred fat, build endurance fast.</p><span class="pc-tag">5× per week</span></div>
+    <div class="pc-card rv"><div class="pc-num">04 / 06</div><div class="pc-ico">⚡</div><h3 class="pc-name">CrossFit</h3><p class="pc-desc">Functional movements at max intensity. Build strength, speed, and endurance together.</p><span class="pc-tag">5× per week</span></div>
+    <div class="pc-card rv r1"><div class="pc-num">05 / 06</div><div class="pc-ico">🧘</div><h3 class="pc-name">Yoga & Recovery</h3><p class="pc-desc">Deep mobility work and mindfulness to keep your body performing at its peak.</p><span class="pc-tag">Daily</span></div>
+    <div class="pc-card rv r2"><div class="pc-num">06 / 06</div><div class="pc-ico">🥗</div><h3 class="pc-name">Nutrition Coaching</h3><p class="pc-desc">Custom meal plans, macro optimisation, and ongoing coaching to fuel every session.</p><span class="pc-tag">Ongoing</span></div>
+  </div>
+</div></section>
+
+<section id="why"><div class="why-grid">
+  <div class="why-left">
+    <p class="sl rv">Why Choose Us</p>
+    <h2 class="sh2 rv r1">Built to a<br><em>higher standard.</em></h2>
+    <p class="bp rv r2">Every member receives a personalised roadmap, continuous accountability, and coaching that evolves with them from day one.</p>
+    <div class="rv r3"><a href="#pricing" class="btn-wt">View Membership →</a></div>
+  </div>
+  <div class="why-right">
+    <ul class="why-list" id="why-list">
+      <li class="wl-item"><span class="wl-num">01</span><div><div class="wl-name">Certified Expert Coaches</div><div class="wl-desc">Every coach holds national certification with a minimum of 5 years applied coaching experience.</div></div></li>
+      <li class="wl-item"><span class="wl-num">02</span><div><div class="wl-name">Progress Tracking App</div><div class="wl-desc">Real-time workout logs, body composition analytics, and performance benchmarks in one place.</div></div></li>
+      <li class="wl-item"><span class="wl-num">03</span><div><div class="wl-name">In-House Nutrition Bar</div><div class="wl-desc">Pre & post-workout meals, premium supplements, and custom diet plans available on-site daily.</div></div></li>
+      <li class="wl-item"><span class="wl-num">04</span><div><div class="wl-name">Open 5 AM — 11 PM</div><div class="wl-desc">Seven days a week, 365 days a year. Always here when you need us.</div></div></li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="results"><div class="sw">
+  <p class="sl rv" style="justify-content:center;">Member Results</p>
+  <h2 class="sh2 rv r1" style="text-align:center;">Real people.<br><em>Real results.</em></h2>
+  <div class="rg">
+    <div class="r-card rv"><div class="r-badges"><span class="rb b">Before</span><span class="r-arrow">→</span><span class="rb a">After</span></div><div class="r-val">−22kg</div><div class="r-metric">Weight lost in 6 months</div><div class="r-name">Rohan D. — Strength Program</div></div>
+    <div class="r-card rv r1"><div class="r-badges"><span class="rb b">Before</span><span class="r-arrow">→</span><span class="rb a">After</span></div><div class="r-val">+18kg</div><div class="r-metric">Muscle gained in 8 months</div><div class="r-name">Arjun M. — CrossFit & Nutrition</div></div>
+    <div class="r-card rv r2"><div class="r-badges"><span class="rb b">Before</span><span class="r-arrow">→</span><span class="rb a">After</span></div><div class="r-val">−31%</div><div class="r-metric">Body fat in 5 months</div><div class="r-name">Priya S. — HIIT & Nutrition</div></div>
+  </div>
+</div></section>
+
+<section id="pricing"><div class="sw">
+  <p class="sl rv">Membership</p>
+  <h2 class="sh2 rv r1">Simple, transparent<br><em>pricing.</em></h2>
+  <div class="price-grid">
+    <div class="pp rv">
+      <p class="pp-plan">Starter</p><div class="pp-price"><sup>₹</sup>999</div><p class="pp-mo">per month</p>
+      <div class="pp-div"></div>
+      <ul class="pp-feats"><li>Full Gym Floor Access</li><li>Locker Room</li><li>Group Classes (2/week)</li><li class="off">Personal Trainer</li><li class="off">Nutrition Coaching</li><li class="off">App Analytics</li></ul>
+      <button class="pp-btn" onclick="openPayModal('Starter','999',['Full Gym Floor Access','Locker Room','Group Classes (2/week)'])">Select Plan</button>
+    </div>
+    <div class="pp hot rv r1">
+      <span class="pp-ribbon">Most Popular</span>
+      <p class="pp-plan">Elite</p><div class="pp-price"><sup>₹</sup>1,999</div><p class="pp-mo">per month</p>
+      <div class="pp-div"></div>
+      <ul class="pp-feats"><li>Full Gym Floor Access</li><li>Locker Room + Sauna</li><li>Unlimited Group Classes</li><li>2 PT Sessions / week</li><li>Nutrition Coaching</li><li>App + Analytics</li></ul>
+      <button class="pp-btn" onclick="openPayModal('Elite','1999',['Full Gym Floor Access','Locker Room + Sauna','Unlimited Group Classes','2 PT Sessions / week','Nutrition Coaching','App + Analytics'])">Select Elite</button>
+    </div>
+    <div class="pp rv r2">
+      <p class="pp-plan">Champion</p><div class="pp-price"><sup>₹</sup>3,499</div><p class="pp-mo">per month</p>
+      <div class="pp-div"></div>
+      <ul class="pp-feats"><li>Everything in Elite</li><li>Daily PT Sessions</li><li>Custom Meal Plan</li><li>Priority Booking</li><li>Monthly Body Scan</li><li>VIP Lounge Access</li></ul>
+      <button class="pp-btn" onclick="openPayModal('Champion','3499',['Everything in Elite','Daily PT Sessions','Custom Meal Plan','Priority Booking','Monthly Body Scan','VIP Lounge Access'])">Select Champion</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="contact"><div class="sw">
+  <div class="cg">
+    <div>
+      <p class="sl rv">Get In Touch</p>
+      <h2 class="sh2 rv r1">Start your<br><em>journey today.</em></h2>
+      <p class="bp rv r2" style="margin-top:16px;">Fill the form and our team will contact you within 24 hours to schedule your complimentary trial session.</p>
+      <div class="ci-list rv r2">
+        <div class="ci-row"><div class="ci-ico">📍</div><div><div class="ci-lbl">Location</div><div class="ci-val">Uruli Kanchan, Pune, Maharashtra</div></div></div>
+        <div class="ci-row"><div class="ci-ico">📞</div><div><div class="ci-lbl">Phone</div><div class="ci-val">+91 72496 67518</div></div></div>
+        <div class="ci-row"><div class="ci-ico">📧</div><div><div class="ci-lbl">Email</div><div class="ci-val">hello@ultimategym.in</div></div></div>
+        <div class="ci-row"><div class="ci-ico">🕐</div><div><div class="ci-lbl">Hours</div><div class="ci-val">Monday – Sunday &nbsp;5:00 AM – 11:00 PM</div></div></div>
+      </div>
+    </div>
+    <div class="rv r2">
+      <div id="cf-main">
+        <div class="cf">
+          <div class="cf-row">
+            <div class="cf-g"><input type="text" class="cf-inp" id="cf-n" placeholder="x" required><label class="cf-lbl" for="cf-n">Full Name</label></div>
+            <div class="cf-g"><input type="tel" class="cf-inp" id="cf-p" placeholder="x" required><label class="cf-lbl" for="cf-p">Phone Number</label></div>
+          </div>
+          <div class="cf-g" style="border-top:1px solid var(--border);"><input type="email" class="cf-inp" id="cf-e" placeholder="x" required><label class="cf-lbl" for="cf-e">Email Address</label></div>
+          <div class="cf-g" style="border-top:1px solid var(--border);">
+            <select class="cf-sel" id="cf-pr"><option value="" disabled selected></option><option>Strength & Power</option><option>MMA & Combat</option><option>HIIT & Fat Burn</option><option>CrossFit</option><option>Yoga & Recovery</option><option>Nutrition Coaching</option></select>
+            <label class="cf-lbl" for="cf-pr">Program of Interest</label>
+          </div>
+          <div class="cf-g" style="border-top:1px solid var(--border);"><textarea class="cf-ta" id="cf-m" placeholder="x"></textarea><label class="cf-lbl" for="cf-m">Message (Optional)</label></div>
+          <div class="cf-foot"><span class="cf-note">Response within 24 hours</span><button class="cf-sub" onclick="submitForm()">Send Enquiry →</button></div>
+        </div>
+      </div>
+      <div class="cf-done" id="cf-done">
+        <div class="cd-ico">✓</div>
+        <div class="cd-title">Enquiry Received</div>
+        <p class="cd-sub">Thank you. Our team will contact you within 24 hours to schedule your free trial at Ultimate Gym.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="cta">
+  <p class="cta-lbl rv">Your Next Chapter</p>
+  <h2 class="cta-h2 rv r1">No more waiting.<br><em>Start today.</em></h2>
+  <p class="cta-sub rv r2">The only distance between you and your best self is one decision.</p>
+  <div class="cta-btns rv r3">
+    <a href="tel:+917249667518" class="btn-primary" style="font-size:.76rem;padding:13px 34px;">📞 Call Now</a>
+    <a href="#contact" class="btn-wt-outline">Book Free Trial</a>
+  </div>
+</section>
+
+<footer>
+  <div class="ft-top">
+    <div><div class="ft-logo"><div class="m">UG</div>Ultimate Gym</div><p class="ft-desc">Uruli Kanchan, Pune's premier performance centre. Forging champions since 2020.</p></div>
+    <div class="ft-col"><h4>Programs</h4><ul><li><a href="#">Strength & Power</a></li><li><a href="#">MMA & Combat</a></li><li><a href="#">HIIT</a></li><li><a href="#">CrossFit</a></li><li><a href="#">Yoga</a></li></ul></div>
+    <div class="ft-col"><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Our Team</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li></ul></div>
+    <div class="ft-col"><h4>Contact</h4><ul><li><a href="#">Uruli Kanchan, Pune</a></li><li><a href="tel:+917249667518">+91 72496 67518</a></li><li><a href="#">hello@ultimategym.in</a></li><li><a href="#">5 AM – 11 PM Daily</a></li></ul></div>
+  </div>
+  <div class="ft-bottom"><p class="ft-copy">© 2025 Ultimate Gym. All rights reserved.</p><div class="ft-soc"><a href="#">Instagram</a><a href="#">YouTube</a><a href="#">WhatsApp</a></div></div>
+</footer>
+
+<div id="wa">
+  <button id="wa-btn" onclick="openWA()"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></button>
+  <div class="wa-tip">Chat on WhatsApp</div>
+</div>
+
+<div id="pay-modal">
+  <div class="pm-box">
+    <div class="pm-head">
+      <div><div class="pm-title">Confirm Membership</div><div class="pm-sub" id="pm-sub">Elite Plan</div></div>
+      <button class="pm-close" onclick="closePayModal()">✕</button>
+    </div>
+    <div class="pm-body">
+      <div class="pm-amount"><div class="pm-lbl">Total Amount</div><div class="pm-val" id="pm-val">₹1,999</div><div class="pm-mo">per month</div></div>
+      <ul class="pm-feats" id="pm-feats"></ul>
+      <button class="pm-pay-btn" onclick="startRazorpay()">Pay Now — GPay / UPI / Card / NetBanking</button>
+      <p class="pm-secure">🔒 Secured by Razorpay &nbsp;·&nbsp; GPay · PhonePe · Paytm · Cards</p>
+    </div>
+  </div>
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// CURSOR
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button,.pc-card,.pp,.r-card,.ci-row').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(1.8)';ring.style.width='44px';ring.style.height='44px';});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';ring.style.width='32px';ring.style.height='32px';});
+});
+
+// HERO
+gsap.timeline()
+  .to('.hero-tag',{opacity:1,y:0,duration:.7,delay:.1,ease:'power3.out'})
+  .to('.h1w',{y:'0%',duration:.9,stagger:.12,ease:'power4.out'},'-=.3')
+  .to('.hero-bar',{opacity:1,duration:.4},'-=.2')
+  .to('.hero-desc',{opacity:1,y:0,duration:.7},'-=.2')
+  .to('.hero-btns',{opacity:1,y:0,duration:.6},'-=.3')
+  .to('.hs-cell',{opacity:1,duration:.5,stagger:.08},'-=.2');
+
+// NAV
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40));
+
+// PARALLAX
+gsap.to('.hero-inner',{yPercent:16,opacity:0,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+
+// REVEAL
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis');});},{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+// WHY LIST
+const wobs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.querySelectorAll('.wl-item').forEach((li,i)=>setTimeout(()=>li.classList.add('vis'),i*110));});},{threshold:.2});
+const wl=document.getElementById('why-list');if(wl)wobs.observe(wl);
+
+// COUNTERS
+function animCount(el,t){let n=0;const s=t/55;const iv=setInterval(()=>{n+=s;if(n>=t){el.textContent=t.toLocaleString()+(t>=5?'+':'');clearInterval(iv);}else el.textContent=Math.floor(n).toLocaleString();},20);}
+const cobs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){animCount(x.target,+x.target.dataset.count);cobs.unobserve(x.target);}});},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>cobs.observe(el));
+
+// MAGNETIC
+document.querySelectorAll('.btn-primary,.btn-wt,.nav-cta').forEach(b=>{
+  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.14,y:(e.clientY-r.top-r.height/2)*.14,duration:.3,ease:'power2.out'});});
+  b.addEventListener('mouseleave',()=>gsap.to(b,{x:0,y:0,duration:.5,ease:'elastic.out(1,.4)'}));
+});
+
+// CONTACT FORM
+function submitForm(){
+  const n=document.getElementById('cf-n').value.trim();
+  const p=document.getElementById('cf-p').value.trim();
+  const e=document.getElementById('cf-e').value.trim();
+  if(!n||!p||!e){
+    [document.getElementById('cf-n'),document.getElementById('cf-p'),document.getElementById('cf-e')].forEach(el=>{if(!el.value.trim())gsap.to(el.closest('.cf-g'),{x:4,duration:.05,yoyo:true,repeat:5,ease:'none',onComplete:()=>gsap.set(el.closest('.cf-g'),{x:0})});});
+    return;
+  }
+  document.getElementById('cf-main').style.display='none';
+  const d=document.getElementById('cf-done');d.style.display='block';
+  gsap.from(d,{opacity:0,y:10,duration:.5,ease:'power3.out'});
+}
+
+// WHATSAPP
+function openWA(){window.open('https://wa.me/917249667518?text='+encodeURIComponent('Hello Ultimate Gym! I am interested in joining. Could you please share details about your programs and membership plans?'),'_blank');}
+gsap.from('#wa',{opacity:0,scale:0,duration:.6,delay:1,ease:'back.out(1.7)'});
+
+// PAYMENT
+var cAmount=0,cPlan='';
+function openPayModal(plan,amount,features){
+  cAmount=parseInt(amount);cPlan=plan;
+  document.getElementById('pm-sub').textContent=plan+' Plan';
+  document.getElementById('pm-val').textContent='₹'+parseInt(amount).toLocaleString('en-IN');
+  document.getElementById('pm-feats').innerHTML=features.map(f=>'<li>'+f+'</li>').join('');
+  document.getElementById('pay-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closePayModal(){document.getElementById('pay-modal').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('pay-modal').addEventListener('click',function(e){if(e.target===this)closePayModal();});
+function startRazorpay(){
+  if(typeof Razorpay==='undefined'){
+    var s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';
+    s.onload=function(){doRzp();};s.onerror=function(){alert('Payment load nahi hua. Internet check karo.');};
+    document.head.appendChild(s);return;
+  }
+  doRzp();
+}
+function doRzp(){
+  var opt={
+    key:'rzp_test_SUgmQWoM11nbii',
+    amount:cAmount*100,currency:'INR',
+    name:'Ultimate Gym',description:cPlan+' Membership — Monthly',
+    handler:function(res){closePayModal();showSuccess(res.razorpay_payment_id);},
+    prefill:{name:'',email:'',contact:''},
+    notes:{plan:cPlan,address:'Uruli Kanchan, Pune'},
+    theme:{color:'#0f0f0f'}
+  };
+  try{new Razorpay(opt).open();closePayModal();}catch(e){alert('Error: '+e.message);}
+}
+function showSuccess(pid){
+  var h='<div style="position:fixed;inset:0;z-index:9999;background:rgba(15,15,15,.6);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);"><div style="background:#fff;border:1px solid #e8e4de;padding:44px 32px;text-align:center;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.1);">'
+    +'<div style="font-size:1.8rem;margin-bottom:12px;">✓</div>'
+    +'<div style="font-family:DM Serif Display,serif;font-size:1.5rem;color:#0f0f0f;margin-bottom:9px;">Payment Successful!</div>'
+    +'<p style="font-size:.78rem;color:#6b6b6b;line-height:1.8;margin-bottom:14px;font-weight:300;">Welcome to Ultimate Gym! Our team will call you on <strong style="color:#0f0f0f;">+91 72496 67518</strong> within 2 hours to activate your membership.</p>'
+    +'<p style="font-size:.58rem;color:#9a9a9a;margin-bottom:18px;">Payment ID: '+pid+'</p>'
+    +'<button onclick="this.closest(\'div[style]\').remove()" style="background:#0f0f0f;color:#fff;border:none;padding:10px 24px;font-family:DM Sans,sans-serif;font-weight:600;font-size:.7rem;letter-spacing:.04em;cursor:pointer;">Close</button>'
+    +'</div></div>';
+  document.body.insertAdjacentHTML('beforeend',h);
+}
+</script>
+</body>
+</html>
